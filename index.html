@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Love You Leventa</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background: radial-gradient(circle at center, #140014, #000000);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family: Arial, sans-serif;
+}
+
+canvas{
+    position:absolute;
+}
+
+.centerText{
+    position:absolute;
+    font-size:4em;
+    color:#cfa3ff;
+    text-shadow:0 0 20px #cfa3ff, 0 0 40px #a020f0;
+    z-index:10;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="centerText">I ❤️ LEVENTA</div>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+const text = "I ❤️ LEVENTA";
+const fontSize = 150;
+
+function createTextPoints(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.font = fontSize + "px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(text, canvas.width/2, canvas.height/2);
+
+    const imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    const data = imageData.data;
+
+    particles = [];
+    for(let y=0; y<canvas.height; y+=6){
+        for(let x=0; x<canvas.width; x+=6){
+            const index = (y * canvas.width + x) * 4;
+            if(data[index+3] > 128){
+                particles.push({
+                    x: Math.random()*canvas.width,
+                    y: Math.random()*canvas.height,
+                    targetX: x,
+                    targetY: y
+                });
+            }
+        }
+    }
+}
+
+createTextPoints();
+
+let forming = true;
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach(p => {
+        let dx = (forming ? p.targetX : Math.random()*canvas.width) - p.x;
+        let dy = (forming ? p.targetY : Math.random()*canvas.height) - p.y;
+
+        p.x += dx * 0.05;
+        p.y += dy * 0.05;
+
+        ctx.fillStyle = "#b366ff";
+        ctx.fillRect(p.x, p.y, 3, 3);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+setInterval(()=>{
+    forming = !forming;
+}, 4000);
+
+window.addEventListener("resize", ()=>{
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    createTextPoints();
+});
+</script>
+
+</body>
+</html>
